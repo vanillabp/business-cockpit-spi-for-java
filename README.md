@@ -21,9 +21,8 @@ cockpit is run and how a workflow module is connected to it is in the
 2. [What is here](#what-is-here)
 3. [What a change to it costs](#what-a-change-to-it-costs)
 4. [Building it](#building-it)
-5. [Releasing it](#releasing-it)
-6. [Noteworthy & Contributors](#noteworthy--contributors)
-7. [License](#license)
+5. [Noteworthy & Contributors](#noteworthy--contributors)
+6. [License](#license)
 
 ## Documentation
 
@@ -81,12 +80,6 @@ mvn install
 
 The build checks the formatting with Spotless and fails on a javadoc warning. `mvn spotless:apply`
 formats everything before a commit.
-
-## Releasing it
-
-The workflow "Release 🚀" releases it, with the input `train` for a release train of
-[maven-release-parent](https://github.com/vanillabp/maven-release-parent). In a train it comes after
-`adapter-platform-integration` and before `business-cockpit`, which reads it.
 
 ## Noteworthy & Contributors
 
