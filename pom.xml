@@ -45,13 +45,11 @@
 
   <dependencies>
     <dependency>
-      <!-- a release on purpose, and not a number somebody forgot to raise. Nothing this module
-        needs is newer than 1.1.0. An application gets the version of the VanillaBP BOM it
-        imports, because the BOM wins over this number, and so does extensions-commons in
-        business-cockpit, see the BOM import in its pom.xml. -->
+      <!-- the SPI of VanillaBP 2.0, which the Business Cockpit 1.0 runs on. An application gets
+        the version of the VanillaBP BOM it imports, because the BOM wins over this number. -->
       <groupId>io.vanillabp</groupId>
       <artifactId>spi-for-java</artifactId>
-      <version>1.1.0</version>
+      <version>2.0.0</version>
     </dependency>
   </dependencies>
 

@@ -54,8 +54,9 @@ included, and it goes through the same selection of VanillaBP. Version 1 documen
 `@UserTaskDetailsProvider` and never read it; version 2 reads it and gives `@WorkflowDetailsProvider`
 the same one.
 
-The module depends on `io.vanillabp:spi-for-java` 1.1.0, a release on purpose: nothing it needs is
-newer. An application gets the version of the VanillaBP BOM it imports instead.
+The module depends on `io.vanillabp:spi-for-java` 2.0.0, the SPI of the VanillaBP version the
+Business Cockpit 1.0 runs on. An application gets the version of the VanillaBP BOM it imports
+instead.
 
 ## What a change to it costs
 
