@@ -3,12 +3,15 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>io.vanillabp.businesscockpit</groupId>
-    <artifactId>business-cockpit-parent</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <groupId>io.vanillabp</groupId>
+    <artifactId>release-parent</artifactId>
+    <version>2.0.0</version>
   </parent>
 
+  <groupId>io.vanillabp.businesscockpit</groupId>
   <artifactId>spi-for-java</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+
   <name>VanillaBP business cockpit - SPI for Java</name>
   <description>The annotations and interfaces a workflow module uses to tell the Business Cockpit about its user tasks and workflows.</description>
   <url>https://www.vanillabp.io</url>
@@ -29,20 +32,211 @@
     </developer>
   </developers>
 
+  <scm>
+    <connection>scm:git:https://github.com/vanillabp/business-cockpit-spi-for-java.git</connection>
+    <developerConnection>scm:git:https://github.com/vanillabp/business-cockpit-spi-for-java.git</developerConnection>
+    <url>https://github.com/vanillabp/business-cockpit-spi-for-java/tree/main</url>
+  </scm>
+
   <properties>
-    <!-- an application or an adapter builds against this module, so its snapshot carries a
-         javadoc jar as well -->
-    <skip.javadoc.jar>false</skip.javadoc.jar>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <version.java>21</version.java>
   </properties>
 
   <dependencies>
     <dependency>
-      <!-- a release on purpose, and not a number somebody forgot to raise. Why this module
-        compiles against the released API is written at the BOM import of
-        extensions-commons/pom.xml. -->
+      <!-- a release on purpose, and not a number somebody forgot to raise. Nothing this module
+        needs is newer than 1.1.0. An application gets the version of the VanillaBP BOM it
+        imports, because the BOM wins over this number, and so does extensions-commons in
+        business-cockpit, see the BOM import in its pom.xml. -->
       <groupId>io.vanillabp</groupId>
       <artifactId>spi-for-java</artifactId>
       <version>1.1.0</version>
     </dependency>
   </dependencies>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.16.0</version>
+          <configuration>
+            <release>${version.java}</release>
+            <compilerArgs>
+              <!-- this repository is API and nothing else, so its javadoc is read twice.
+                   javac sees every class, the package private ones too, and that is where
+                   the plugin below never looks: it stops at protected, because that is what
+                   the published documentation shows. Every group is on except 'missing'. A
+                   comment nobody has written yet stays a warning, which is the line the
+                   plugin draws as well. -->
+              <arg>-Xdoclint:all,-missing</arg>
+            </compilerArgs>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-javadoc-plugin</artifactId>
+          <configuration>
+            <!-- a warning fails the build here. Everything in this repository is API an
+                 application reads, so a comment nobody wrote is a gap for its author. The
+                 gaps here were written once, and a warning which passes parks the next one
+                 in a build which looks green. Everything else about the check comes from
+                 the parent. -->
+            <failOnWarnings>true</failOnWarnings>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <!-- no maven-source-plugin here: a snapshot carries no sources jar. Every file a
+           snapshot uploads is one more request to Maven Central, and Central answers too many
+           of them with 429. A release still carries a sources jar, because the profile
+           'release' of release-parent binds the plugin -->
+      <!-- the javadoc jar of a snapshot as well, because applications and adapters build against
+           this module and read its javadoc in the IDE. It was so while the module lived in
+           business-cockpit. The id is the one of the parent's execution in the profile
+           'release', so a release builds one javadoc jar and not two. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>attach-javadocs</id>
+            <goals>
+              <goal>jar</goal>
+            </goals>
+            <phase>package</phase>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>3.12.0</version>
+        <configuration>
+          <pom>
+            <includes>
+              <include>**/pom.xml</include>
+            </includes>
+            <excludes>
+              <exclude>**/target/**/</exclude>
+              <exclude>**/node_modules/**/</exclude>
+              <!-- the workflows carry comments, and the YAML formatter round-trips
+                   through Jackson, which drops them -->
+              <exclude>**/.github/**/</exclude>
+            </excludes>
+            <sortPom>
+              <quiet>true</quiet>
+            </sortPom>
+          </pom>
+          <markdown>
+            <includes>
+              <include>**/*.md</include>
+            </includes>
+            <excludes>
+              <exclude>**/target/**/</exclude>
+              <exclude>**/node_modules/**/</exclude>
+              <!-- the workflows carry comments, and the YAML formatter round-trips
+                   through Jackson, which drops them -->
+              <exclude>**/.github/**/</exclude>
+            </excludes>
+            <flexmark/>
+          </markdown>
+          <java>
+            <eclipse>
+              <!-- https://help.eclipse.org/latest/index.jsp?topic=%2Forg.eclipse.jdt.doc.isv%2Freference%2Fapi%2Forg%2Feclipse%2Fjdt%2Fcore%2Fformatter%2FDefaultCodeFormatterConstants.html -->
+              <file>${maven.multiModuleProjectDirectory}/formatting_conventions.xml</file>
+              <version>4.35</version>
+            </eclipse>
+            <removeUnusedImports/>
+            <importOrder>
+              <order>java,javax,org,com,at.phactum</order>
+            </importOrder>
+          </java>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <phase>process-sources</phase>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+  <profiles>
+    <!-- publishes a snapshot to two places in one build. GitHub Packages is what the builds of
+         the other VanillaBP repositories read. The snapshot repository of Maven Central is
+         what everybody else reads, because it needs no login. Only a push to main of the
+         repository in the vanillabp organization turns this profile on: the workflow asks
+         for an Actions variable which a fork does not have.
+
+         The profile 'central-portal' of the parent cannot do this. There the Central plugin
+         removes every execution of maven-deploy-plugin, so nothing could reach a second
+         repository. The plugin leaves maven-deploy-plugin alone as soon as the POM binds the
+         goal 'publish' itself, and that is why the execution below is spelled out. -->
+    <profile>
+      <id>publish-snapshots</id>
+      <distributionManagement>
+        <snapshotRepository>
+          <!-- the workflow gives this server the GITHUB_TOKEN of the run -->
+          <id>github-packages</id>
+          <name>GitHub Packages of business-cockpit-spi-for-java</name>
+          <url>https://maven.pkg.github.com/vanillabp/business-cockpit-spi-for-java</url>
+        </snapshotRepository>
+      </distributionManagement>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-deploy-plugin</artifactId>
+            <version>3.2.0</version>
+            <configuration>
+              <!-- release-parent 2.0.0 skips this plugin in 'central-portal' only. This
+                   line keeps it on, should a later parent skip it for every build -->
+              <skip>false</skip>
+              <!-- uploads after the last module was built, like the Central plugin does. So a
+                   build which fails halfway leaves both repositories as they were -->
+              <deployAtEnd>true</deployAtEnd>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+            <extensions>true</extensions>
+            <!-- copied from the profile 'central-portal' of release-parent 2.0.0. Compare
+                 them with 'mvn help:effective-pom' after the parent moves -->
+            <configuration>
+              <publishingServerId>vanillabp-central</publishingServerId>
+              <!-- where a snapshot goes. Without this URL the plugin takes the snapshot
+                   repository of the POM, and this profile sets that to GitHub Packages. So
+                   the snapshot went to GitHub Packages twice and never to Maven Central.
+                   The profile 'central-portal' needs no URL: there the POM names no
+                   snapshot repository, and the plugin falls back to this one -->
+              <centralSnapshotsUrl>https://central.sonatype.com/repository/maven-snapshots/</centralSnapshotsUrl>
+              <!-- leaves a module out of Maven Central. The upload of all other modules
+                   still runs at the end, also where the last module of the build is one
+                   which is left out -->
+              <skipPublishing>${skip.central.release}</skipPublishing>
+              <checksums>required</checksums>
+              <skipUpload>${central.skip.upload}</skipUpload>
+            </configuration>
+            <executions>
+              <execution>
+                <id>publish-to-central</id>
+                <goals>
+                  <goal>publish</goal>
+                </goals>
+                <phase>deploy</phase>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
