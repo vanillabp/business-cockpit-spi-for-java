@@ -25,4 +25,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: No javadoc block stands in front of another one
-        run: bin/check-orphaned-javadoc.sh
+        uses: vanillabp/maven-release-parent/.github/actions/check-orphaned-javadoc@main
