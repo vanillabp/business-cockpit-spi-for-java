@@ -15,14 +15,18 @@ user tasks and its business cases are about. It is an extension of
 cockpit is run and how a workflow module is connected to it is in the
 [wiki of the Business Cockpit](https://github.com/vanillabp/business-cockpit/wiki).
 
-**Contents:**
-
-1. [Documentation](#documentation)
-2. [What is here](#what-is-here)
-3. [What a change to it costs](#what-a-change-to-it-costs)
-4. [Building it](#building-it)
-5. [Noteworthy & Contributors](#noteworthy--contributors)
-6. [License](#license)
+1. [Documentation](#documentation)<br>
+   The pages of the wiki, one per topic.
+2. [What is here](#what-is-here)<br>
+   The packages of the module and what each one holds.
+3. [What a change to it costs](#what-a-change-to-it-costs)<br>
+   Who compiles against this module, and why a change has to be small.
+4. [Building it](#building-it)<br>
+   The Java and Maven versions and the build command.
+5. [Noteworthy & Contributors](#noteworthy--contributors)<br>
+   Who made VanillaBP.
+6. [License](#license)<br>
+   Apache License 2.0.
 
 ## Documentation
 
