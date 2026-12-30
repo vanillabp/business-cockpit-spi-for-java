@@ -1,5 +1,6 @@
 package io.vanillabp.spi.cockpit;
 
+import java.util.Map;
 import java.util.Optional;
 
 import io.vanillabp.spi.cockpit.usertask.UserTask;
@@ -18,7 +19,8 @@ import io.vanillabp.spi.cockpit.usertask.UserTask;
  * <p>
  * Repetitions are free. Several reports of the same task or workflow which are still waiting
  * collapse into one. Each report carries the state of its own moment, so the newest takes the
- * place of the one which still waits.
+ * place of the one which still waits. An entry of the history is the exception: every one of them
+ * arrives, see {@link #addToWorkflowHistory(Object, Map)}.
  * <p>
  * The BPMS is elected per workflow and not fixed. During a migration one workflow of a workflow
  * module may live in one BPMS and the next in another, and each is asked where it is.
@@ -73,6 +75,100 @@ public interface BusinessCockpitService<WA> {
   void aggregateChanged(
       WA workflowAggregate,
       String... userTaskIds);
+
+  /**
+   * Add an entry to the history of a workflow, for something which happened in the business.
+   * <p>
+   * The business cockpit records on its own which fields changed. Only the workflow module knows
+   * what that means, for example "Credit check done, result: good". Such a sentence is what an
+   * entry of this method holds.
+   * <p>
+   * This writes the entry and nothing else. If the data of the workflow changed too, call
+   * {@link #aggregateChanged(Object)} as well.
+   * <p>
+   * Every entry arrives, once each and in the order of the calls. Two calls in one transaction
+   * leave two entries, unlike two reports of a change. The entry is sent after the current
+   * transaction, and only if that transaction commits.
+   * <p>
+   * Everybody who sees the workflow in the business cockpit reads the entry. The texts are stored
+   * until the workflow is deleted there, and nobody can change them. So write nothing into them
+   * which not every reader may know.
+   * <p>
+   * A business cockpit older than version 1.1 has no history. The entry is dropped then, and a
+   * warning in the log says so.
+   * <p>
+   * <b>Which transaction this works in.</b> The one running on the calling thread, like
+   * {@link #aggregateChanged(Object)}. A thread carrying no transaction is refused.
+   *
+   * @param workflowAggregate The workflow's aggregate
+   * @param texts What happened, as a text per language. The key is the language, for example
+   *              <code>en</code>, as for a title. At least one text has to be there.
+   * @throws IllegalArgumentException If there is no text in any language
+   */
+  default void addToWorkflowHistory(
+      WA workflowAggregate,
+      Map<String, String> texts) {
+
+    addToWorkflowHistory(workflowAggregate, texts, null);
+
+  }
+
+  /**
+   * Add an entry to the history of a workflow and name the user who caused it. Everything else is
+   * as for {@link #addToWorkflowHistory(Object, Map)}.
+   *
+   * @param workflowAggregate The workflow's aggregate
+   * @param texts What happened, as a text per language. At least one text has to be there.
+   * @param userId The id of the user who caused it, as the business cockpit knows them, or
+   *               <code>null</code> where no user did
+   * @throws IllegalArgumentException If there is no text in any language
+   */
+  void addToWorkflowHistory(
+      WA workflowAggregate,
+      Map<String, String> texts,
+      String userId);
+
+  /**
+   * Add an entry to the history of a user task, for something which happened in the business.
+   * <p>
+   * It works like {@link #addToWorkflowHistory(Object, Map)}. The entry is shown in the history of
+   * the user task, and in the history of its workflow to everybody who sees the task there.
+   * <p>
+   * The entry is stored for the id as it is given. Nobody checks whether the task exists, because
+   * that would be a question to the BPMS inside your transaction. An entry for an id the business
+   * cockpit never hears of is seen by nobody.
+   *
+   * @param workflowAggregate The workflow's aggregate
+   * @param texts What happened, as a text per language. The key is the language, for example
+   *              <code>en</code>, as for a title. At least one text has to be there.
+   * @param userTaskId The id of the user task
+   * @throws IllegalArgumentException If there is no text in any language, or no id of a user task
+   */
+  default void addToUserTaskHistory(
+      WA workflowAggregate,
+      Map<String, String> texts,
+      String userTaskId) {
+
+    addToUserTaskHistory(workflowAggregate, texts, userTaskId, null);
+
+  }
+
+  /**
+   * Add an entry to the history of a user task and name the user who caused it. Everything else is
+   * as for {@link #addToUserTaskHistory(Object, Map, String)}.
+   *
+   * @param workflowAggregate The workflow's aggregate
+   * @param texts What happened, as a text per language. At least one text has to be there.
+   * @param userTaskId The id of the user task
+   * @param userId The id of the user who caused it, as the business cockpit knows them, or
+   *               <code>null</code> where no user did
+   * @throws IllegalArgumentException If there is no text in any language, or no id of a user task
+   */
+  void addToUserTaskHistory(
+      WA workflowAggregate,
+      Map<String, String> texts,
+      String userTaskId,
+      String userId);
 
   /**
    * Get the details of a user task, as they would be sent to the business cockpit.
