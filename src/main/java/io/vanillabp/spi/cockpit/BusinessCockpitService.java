@@ -86,16 +86,18 @@ public interface BusinessCockpitService<WA> {
    * This writes the entry and nothing else. If the data of the workflow changed too, call
    * {@link #aggregateChanged(Object)} as well.
    * <p>
-   * Every entry arrives, once each and in the order of the calls. Two calls in one transaction
-   * leave two entries, unlike two reports of a change. The entry is sent after the current
-   * transaction, and only if that transaction commits.
+   * Every entry arrives once. Two calls in one transaction leave two entries, unlike two reports
+   * of a change. The entry is sent after the current transaction, and only if that transaction
+   * commits. Entries of one running application are shown in the order of the calls, and entries
+   * of several instances in the order of their clocks.
    * <p>
    * Everybody who sees the workflow in the business cockpit reads the entry. The texts are stored
    * until the workflow is deleted there, and nobody can change them. So write nothing into them
    * which not every reader may know.
    * <p>
-   * A business cockpit older than version 1.1 has no history. The entry is dropped then, and a
-   * warning in the log says so.
+   * A business cockpit older than version 1.1 has no history. The entry is dropped then. Over REST
+   * a warning in the log of the application says so, over Kafka only the log of the business
+   * cockpit does.
    * <p>
    * <b>Which transaction this works in.</b> The one running on the calling thread, like
    * {@link #aggregateChanged(Object)}. A thread carrying no transaction is refused.
@@ -104,6 +106,8 @@ public interface BusinessCockpitService<WA> {
    * @param texts What happened, as a text per language. The key is the language, for example
    *              <code>en</code>, as for a title. At least one text has to be there.
    * @throws IllegalArgumentException If there is no text in any language
+   * @throws IllegalStateException If the aggregate has no id yet, for example in a method which
+   *           builds it for a workflow the BPMS started
    */
   default void addToWorkflowHistory(
       WA workflowAggregate,
@@ -122,6 +126,8 @@ public interface BusinessCockpitService<WA> {
    * @param userId The id of the user who caused it, as the business cockpit knows them, or
    *               <code>null</code> where no user did
    * @throws IllegalArgumentException If there is no text in any language
+   * @throws IllegalStateException If the aggregate has no id yet, for example in a method which
+   *           builds it for a workflow the BPMS started
    */
   void addToWorkflowHistory(
       WA workflowAggregate,
@@ -143,6 +149,7 @@ public interface BusinessCockpitService<WA> {
    *              <code>en</code>, as for a title. At least one text has to be there.
    * @param userTaskId The id of the user task
    * @throws IllegalArgumentException If there is no text in any language, or no id of a user task
+   * @throws IllegalStateException If the aggregate has no id yet
    */
   default void addToUserTaskHistory(
       WA workflowAggregate,
@@ -163,6 +170,7 @@ public interface BusinessCockpitService<WA> {
    * @param userId The id of the user who caused it, as the business cockpit knows them, or
    *               <code>null</code> where no user did
    * @throws IllegalArgumentException If there is no text in any language, or no id of a user task
+   * @throws IllegalStateException If the aggregate has no id yet
    */
   void addToUserTaskHistory(
       WA workflowAggregate,
