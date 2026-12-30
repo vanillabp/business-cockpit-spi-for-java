@@ -50,7 +50,7 @@ module usually gets it through the module `support` of the Business Cockpit, whi
 | `workflow`        | `@WorkflowDetailsProvider` and the same pair of details interfaces for a business case                                                                                                                     |
 | `details`         | `@DetailsEvent`, the parameter saying which lifecycle event caused the call                                                                                                                                |
 | `workflowmodules` | `WorkflowModuleDetailsProvider`, the bean saying which groups may see a workflow module, and `WorkflowModuleGroupHierarchy` with its event, for a group hierarchy which changes while the application runs |
-| (root)            | `BusinessCockpitService`, which a workflow service injects to report a change of its own, and `Initiator`                                                                                                  |
+| (root)            | `BusinessCockpitService`, which a workflow service injects to report a change of its own or to add an entry to the history, and `Initiator`                                                                |
 
 Both details provider annotations carry a `version` attribute, and it picks the method by the
 deployed version of the BPMN process. It is written the way `@WorkflowTask` writes it, version tags
